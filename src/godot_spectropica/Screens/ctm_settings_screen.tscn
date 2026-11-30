@@ -52,7 +52,21 @@ theme_override_styles/panel = SubResource("Card")
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Margin/Card/Content"]
+[node name="Header" type="HBoxContainer" parent="Margin/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="Margin/Card/Content/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 52)
+layout_mode = 2
+tooltip_text = "Back to dashboard"
+mouse_default_cursor_shape = 2
+size_flags_vertical = 4
+theme_type_variation = &"BackPill"
+text = "‹  Back"
+
+[node name="Title" type="Label" parent="Margin/Card/Content/Header"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
 text = "Care Team Settings"
@@ -76,13 +90,6 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Back" type="Button" parent="Margin/Card/Content/Buttons"]
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-text = "Back"
-
 [node name="Reset" type="Button" parent="Margin/Card/Content/Buttons"]
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
@@ -98,6 +105,6 @@ size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 text = "Apply"
 
-[connection signal="pressed" from="Margin/Card/Content/Buttons/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="Margin/Card/Content/Header/BackButton" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="Margin/Card/Content/Buttons/Reset" to="." method="_on_reset_pressed"]
 [connection signal="pressed" from="Margin/Card/Content/Buttons/Apply" to="." method="_on_apply_pressed"]

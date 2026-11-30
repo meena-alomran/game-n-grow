@@ -88,7 +88,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Card" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(420, 0)
+custom_minimum_size = Vector2(760, 0)
 layout_mode = 2
 theme = SubResource("Theme")
 theme_override_styles/panel = SubResource("Card")
@@ -104,43 +104,90 @@ theme_override_font_sizes/font_size = 46
 text = "Spectropica"
 horizontal_alignment = 1
 
-[node name="Play" type="Button" parent="Center/Card/Menu"]
-custom_minimum_size = Vector2(0, 80)
+[node name="Modes" type="HBoxContainer" parent="Center/Card/Menu"]
 layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="LearnerMode" type="Button" parent="Center/Card/Menu/Modes"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
 theme_override_styles/normal = SubResource("Play")
 theme_override_styles/hover = SubResource("PlayHover")
 theme_override_styles/pressed = SubResource("PlayHover")
-text = "Play"
 
-[node name="More" type="HBoxContainer" parent="Center/Card/Menu"]
+[node name="Text" type="VBoxContainer" parent="Center/Card/Menu/Modes/LearnerMode"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -50.0
+offset_right = 150.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Card/Menu/Modes/LearnerMode/Text"]
 layout_mode = 2
-theme_override_constants/separation = 14
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "Learner Mode"
+horizontal_alignment = 1
 
-[node name="Settings" type="Button" parent="Center/Card/Menu/More"]
-custom_minimum_size = Vector2(0, 58)
+[node name="Subtitle" type="Label" parent="Center/Card/Menu/Modes/LearnerMode/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "Play games"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CtmMode" type="Button" parent="Center/Card/Menu/Modes"]
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-text = "Settings"
 
-[node name="Progress" type="Button" parent="Center/Card/Menu/More"]
-custom_minimum_size = Vector2(0, 58)
+[node name="Text" type="VBoxContainer" parent="Center/Card/Menu/Modes/CtmMode"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -50.0
+offset_right = 150.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Center/Card/Menu/Modes/CtmMode/Text"]
 layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-text = "Progress"
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.13, 0.24, 0.19, 1)
+theme_override_font_sizes/font_size = 36
+text = "CTM Mode"
+horizontal_alignment = 1
 
-[node name="ProgressDialog" type="AcceptDialog" parent="."]
-title = "Progress"
-dialog_text = "Progress is unavailable in this prototype."
-ok_button_text = "Back"
+[node name="Subtitle" type="Label" parent="Center/Card/Menu/Modes/CtmMode/Text"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.13, 0.24, 0.19, 1)
+theme_override_font_sizes/font_size = 20
+text = "Settings and progress for caregivers"
+horizontal_alignment = 1
+autowrap_mode = 3
 
-[connection signal="pressed" from="Center/Card/Menu/Play" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="Center/Card/Menu/More/Settings" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="Center/Card/Menu/More/Progress" to="." method="_on_progress_pressed"]
+[connection signal="pressed" from="Center/Card/Menu/Modes/LearnerMode" to="." method="_on_learner_pressed"]
+[connection signal="pressed" from="Center/Card/Menu/Modes/CtmMode" to="." method="_on_ctm_pressed"]

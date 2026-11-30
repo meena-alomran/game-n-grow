@@ -19,6 +19,8 @@ var _rows: Array = []
 
 
 func _ready() -> void:
+	if not await CtmAuthScreen.begin(self):
+		return # not signed in: sent to the sign-in screen
 	page.add_theme_constant_override("separation", 16)
 	_build_ui()
 	_fill_from_settings()

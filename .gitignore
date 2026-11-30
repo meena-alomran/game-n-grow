@@ -286,3 +286,6 @@ TSWLatexianTemp*
 ## Python bytecode from the build scripts
 __pycache__/
 *.pyc
+
+## Local development login for the auth screen (never commit real credentials)
+src/godot_spectropica/dev_login.cfg

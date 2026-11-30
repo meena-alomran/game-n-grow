@@ -44,6 +44,9 @@ var _runs_box: VBoxContainer
 
 
 func _ready() -> void:
+	if not await CtmAuthScreen.begin(self):
+		return # not signed in: sent to the sign-in screen
+	_add_account_bar()
 	_make_primary(settings_button)
 	_build_ui()
 	_apply_state_to_controls()
@@ -51,6 +54,14 @@ func _ready() -> void:
 		_runs = s_runs
 		_render()
 	_load_runs()
+
+
+## Sign-in info and Sign out buttons, just under the title row.
+func _add_account_bar() -> void:
+	var content: VBoxContainer = $Margin/Card/Content
+	var bar := CtmAccountBar.new()
+	content.add_child(bar)
+	content.move_child(bar, 1)
 
 
 # --- Loading ----------------------------------------------------------------

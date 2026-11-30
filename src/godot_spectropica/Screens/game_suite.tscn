@@ -324,5 +324,24 @@ text = "> Shop
 
 "
 
+[node name="Back" type="Button" parent="."]
+custom_minimum_size = Vector2(108, 52)
+layout_mode = 1
+offset_left = 24.0
+offset_top = 25.0
+offset_right = 140.0
+offset_bottom = 77.0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.16, 0.29, 0.23, 1)
+theme_override_colors/font_focus_color = Color(0.16, 0.29, 0.23, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.29, 0.23, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.29, 0.23, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_m670r")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_m670r")
+theme_override_styles/hover = SubResource("StyleBoxFlat_m670r")
+text = "‹  Back"
+
+[connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="CashierGamePill/VBoxContainer/PlayButton" to="." method="_on_cashier_play_button_pressed"]
 [connection signal="pressed" from="Shop" to="." method="_on_shop_pressed"]

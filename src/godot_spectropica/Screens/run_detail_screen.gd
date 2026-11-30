@@ -13,6 +13,8 @@ static var run_to_show: Dictionary = {}
 
 
 func _ready() -> void:
+	if not await CtmAuthScreen.begin(self):
+		return # not signed in: sent to the sign-in screen
 	page.add_theme_constant_override("separation", 18)
 	if run_to_show.is_empty():
 		subtitle_label.text = "No run selected. Go back and pick one from the Dashboard."
