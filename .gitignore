@@ -289,3 +289,6 @@ __pycache__/
 
 ## Local development login for the auth screen (never commit real credentials)
 src/godot_spectropica/dev_login.cfg
+
+## Database scripts and migration records stay local (not pushed)
+src/supabase/sql/

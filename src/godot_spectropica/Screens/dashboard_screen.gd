@@ -4,7 +4,7 @@ extends Control
 ## Data comes from Supabase through RunLog (falls back to this device's saved runs).
 ## The UI below the header is built in code to keep this scene small.
 
-const HOME_SCREEN := "res://Screens/home_screen.tscn"
+const HUB_SCREEN := "res://Screens/ctm_hub_screen.tscn"
 const SETTINGS_SCREEN := "res://Screens/ctm_settings_screen.tscn"
 const RUN_DETAIL_SCREEN := "res://Screens/run_detail_screen.tscn"
 
@@ -422,4 +422,4 @@ func _on_settings_pressed() -> void:
 
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file(HOME_SCREEN)
+	get_tree().change_scene_to_file(HUB_SCREEN)

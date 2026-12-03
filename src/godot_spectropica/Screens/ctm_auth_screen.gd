@@ -10,10 +10,11 @@ extends Control
 ## NOTE: that is screen gating, not data protection (see AuthService).
 
 const HOME_SCREEN := "res://Screens/home_screen.tscn"
-const DASHBOARD_SCREEN := "res://Screens/dashboard_screen.tscn"
+const HUB_SCREEN := "res://Screens/ctm_hub_screen.tscn"
 const AUTH_SCREEN := "res://Screens/ctm_auth_screen.tscn"
 const PASSWORD_FIELD := preload("res://Screens/password_field.tscn")
-## Development shortcut: a git-ignored file with a real test account (see dev_login.example.cfg).
+## Development shortcut: a git-ignored file with real test accounts (see dev_login.example.cfg).
+## Section [dev] is the first button, [dev2] the second.
 const DEV_LOGIN_FILE := "res://dev_login.cfg"
 
 ## Shown until real terms exist. The screen says so plainly.
@@ -32,6 +33,7 @@ enum Mode { SIGN_IN, SIGN_UP, FINISH_PROFILE, PROFILE_ERROR }
 @onready var page: VBoxContainer = %Page
 @onready var back_button: Button = %BackButton
 @onready var dev_sign_in_button: Button = %DevSignIn
+@onready var dev_sign_in_button_2: Button = %DevSignIn2
 
 var _mode := Mode.SIGN_IN
 var _busy := false
@@ -78,7 +80,7 @@ func _ready() -> void:
 			_show(Mode.FINISH_PROFILE)
 			_set_status("Your account needs a few more details.", false)
 		else:
-			get_tree().change_scene_to_file.call_deferred(DASHBOARD_SCREEN)
+			get_tree().change_scene_to_file.call_deferred(HUB_SCREEN)
 		return
 
 	_show(Mode.SIGN_IN)
@@ -91,27 +93,33 @@ func _ready() -> void:
 		_set_status(AuthValidators.message_for_error("network"), true)
 
 
-## Reads the development login. Returns {} (so no button is shown) unless the game runs from
-## the Godot editor AND the git-ignored file exists with an email and a password. Exported
-## games never read it. The password is only ever passed to AuthService.sign_in.
-static func _read_dev_login() -> Dictionary:
+## Reads one development login (section "dev" or "dev2"). Returns {} (so no button is shown)
+## unless the game runs from the Godot editor AND the git-ignored file exists with an email
+## and a password in that section. Exported games never read it. The password is only ever
+## passed to AuthService.sign_in.
+static func _read_dev_login(section: String = "dev") -> Dictionary:
 	if not OS.has_feature("editor"):
 		return {}
 	var config := ConfigFile.new()
 	if config.load(DEV_LOGIN_FILE) != OK:
 		return {}
-	var email := str(config.get_value("dev", "email", ""))
-	var password := str(config.get_value("dev", "password", ""))
+	var email := str(config.get_value(section, "email", ""))
+	var password := str(config.get_value(section, "password", ""))
 	if email.is_empty() or password.is_empty():
 		return {}
-	return {"email": email, "password": password, "label": str(config.get_value("dev", "label", "Dev sign-in"))}
+	return {"email": email, "password": password, "label": str(config.get_value(section, "label", "Dev sign-in"))}
 
 
 func _update_dev_button() -> void:
-	var login := _read_dev_login()
-	dev_sign_in_button.visible = _mode == Mode.SIGN_IN and not login.is_empty()
+	_update_one_dev_button(dev_sign_in_button, "dev")
+	_update_one_dev_button(dev_sign_in_button_2, "dev2")
+
+
+func _update_one_dev_button(button: Button, section: String) -> void:
+	var login := _read_dev_login(section)
+	button.visible = _mode == Mode.SIGN_IN and not login.is_empty()
 	if not login.is_empty():
-		dev_sign_in_button.text = str(login["label"])
+		button.text = str(login["label"])
 
 
 # --- Building the screen ---------------------------------------------------------------
@@ -327,6 +335,7 @@ func _set_busy(busy: bool) -> void:
 	_busy = busy
 	back_button.disabled = busy
 	dev_sign_in_button.disabled = busy
+	dev_sign_in_button_2.disabled = busy
 	for button in _action_buttons:
 		if is_instance_valid(button):
 			button.disabled = busy
@@ -362,9 +371,17 @@ func _on_sign_in_pressed() -> void:
 
 
 func _on_dev_sign_in_pressed() -> void:
+	_dev_sign_in("dev")
+
+
+func _on_dev_sign_in_2_pressed() -> void:
+	_dev_sign_in("dev2")
+
+
+func _dev_sign_in(section: String) -> void:
 	if _busy:
 		return
-	var login := _read_dev_login()
+	var login := _read_dev_login(section)
 	if login.is_empty():
 		return
 	_set_busy(true)
@@ -405,7 +422,7 @@ func _on_finish_profile_pressed() -> void:
 	_set_status("Saving...", false)
 	var result: Dictionary = await AuthService.create_profile(_name_edit.text, _selected_avatar())
 	if result["ok"]:
-		get_tree().change_scene_to_file(DASHBOARD_SCREEN)
+		get_tree().change_scene_to_file(HUB_SCREEN)
 	else:
 		_set_busy(false)
 		_set_status(result["message"])
@@ -424,7 +441,7 @@ func _on_retry_profile_pressed() -> void:
 		_show(Mode.FINISH_PROFILE)
 		_set_status("Your account needs a few more details.", false)
 	else:
-		get_tree().change_scene_to_file(DASHBOARD_SCREEN)
+		get_tree().change_scene_to_file(HUB_SCREEN)
 
 
 func _on_sign_out_pressed() -> void:
@@ -439,7 +456,7 @@ func _on_sign_out_pressed() -> void:
 func _after_auth(result: Dictionary, email_for_next_screen: String = "") -> void:
 	match str(result.get("state", "error")):
 		"signed_in":
-			get_tree().change_scene_to_file(DASHBOARD_SCREEN)
+			get_tree().change_scene_to_file(HUB_SCREEN)
 		"profile_missing":
 			_show(Mode.FINISH_PROFILE)
 			var extra := str(result.get("message", ""))

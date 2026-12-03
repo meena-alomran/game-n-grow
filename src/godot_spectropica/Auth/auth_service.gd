@@ -315,6 +315,15 @@ func _handle_refresh_failure(result: Dictionary) -> void:
 		_clear_session("session_ended")
 
 
+## A data-API call made as the signed-in caregiver (refreshes the access token first).
+## Used by data repositories (for example SupabaseCareTeamRepository) so they never see
+## tokens. Same result dictionary as SupabaseClient.request; error_code "session_expired"
+## when nobody is signed in.
+func request_authed(method: HTTPClient.Method, path: String, body: Variant = null,
+		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
+	return await _authed(method, path, body, extra_headers)
+
+
 func _authed(method: HTTPClient.Method, path: String, body: Variant = null,
 		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
 	if not await ensure_fresh_token():

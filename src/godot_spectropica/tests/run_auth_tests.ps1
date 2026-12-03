@@ -60,12 +60,17 @@ try {
     New-TestProject $tmpA ("GameSettings=`"*res://tests/fakes/game_settings_stub.gd`"`n" +
         "SupabaseClient=`"*res://tests/fakes/fake_supabase_client.gd`"`n" +
         "AuthService=`"*res://Auth/auth_service.gd`"")
+    # The care team data layer (CareTeam\*.gd) needs the AuthService autoload, so it goes into
+    # project A only (project B has no AuthService).
+    New-Item -ItemType Directory -Path (Join-Path $tmpA "CareTeam") -Force | Out-Null
+    Copy-Item (Join-Path $projectDir "CareTeam\*.gd") (Join-Path $tmpA "CareTeam")
     Copy-Item (Join-Path $testsDir "*_test.gd") (Join-Path $tmpA "tests")
-    Write-Host "== importing project A"
+    Write-Host "== importing project A (twice: the first pass registers the class_name scripts)"
+    Invoke-Godot $tmpA @("--import") | Out-Null
     Invoke-Godot $tmpA @("--import") | Out-Null
     foreach ($test in Get-ChildItem (Join-Path $tmpA "tests") -Filter "*_test.gd") {
         Write-Host "== $($test.Name)"
-        if ((Invoke-Godot $tmpA @("-s", "res://tests/$($test.Name)")) -ne 0) { $failed = $true }
+        $code = Invoke-Godot $tmpA @("-s", "res://tests/$($test.Name)"); if ($code -ne 0) { Write-Host "!! $($test.Name) exited with code $code"; $failed = $true }
     }
 
     # ---------------- Project B: the real SupabaseClient against the mock server
@@ -86,7 +91,7 @@ try {
     else {
         foreach ($test in Get-ChildItem (Join-Path $tmpB "tests") -Filter "*_test.gd") {
             Write-Host "== $($test.Name)"
-            if ((Invoke-Godot $tmpB @("-s", "res://tests/$($test.Name)")) -ne 0) { $failed = $true }
+            $code = Invoke-Godot $tmpB @("-s", "res://tests/$($test.Name)"); if ($code -ne 0) { Write-Host "!! $($test.Name) exited with code $code"; $failed = $true }
         }
     }
 
@@ -111,7 +116,7 @@ try {
     Invoke-Godot $tmpC @("--import") | Out-Null
     foreach ($test in Get-ChildItem (Join-Path $tmpC "tests") -Filter "*_test.gd") {
         Write-Host "== $($test.Name)"
-        if ((Invoke-Godot $tmpC @("-s", "res://tests/$($test.Name)")) -ne 0) { $failed = $true }
+        $code = Invoke-Godot $tmpC @("-s", "res://tests/$($test.Name)"); if ($code -ne 0) { Write-Host "!! $($test.Name) exited with code $code"; $failed = $true }
     }
 }
 finally {
